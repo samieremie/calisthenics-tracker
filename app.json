@@ -28,6 +28,12 @@
       "output": "single"
     },
     "scheme": "calisthenics-tracker",
-    "plugins": ["expo-router", "expo-sqlite"]
+    "plugins": ["expo-router", "expo-sqlite"],
+    "owner": "samsamdevelopment",
+    "extra": {
+      "eas": {
+        "projectId": "955bc5d1-3793-4d36-8924-0999f8d4bbe0"
+      }
+    }
   }
 }
