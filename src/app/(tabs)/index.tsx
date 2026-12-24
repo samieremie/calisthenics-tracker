@@ -1,9 +1,13 @@
-import { Link } from 'expo-router';
-import { Pressable, ScrollView, StyleSheet, Text } from 'react-native';
+import { router } from 'expo-router';
+import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { getDb } from '@/db/client';
+import { startQuickSession } from '@/db/repositories/sessions';
+import { formatDate } from '@/domain/dates';
 import { formatWeight } from '@/domain/units';
 import { useSettings } from '@/features/settings/useSettings';
 import { useToday } from '@/features/useToday';
 import { useWeightEntries } from '@/features/weight/useWeightEntries';
+import { useActiveSession, useRecentSessions } from '@/features/workout/useWorkoutData';
 import { useTheme } from '@/theme/useTheme';
 
 export default function TodayScreen() {
@@ -11,34 +15,95 @@ export default function TodayScreen() {
   const today = useToday();
   const { weightUnit } = useSettings();
   const entries = useWeightEntries();
+  const active = useActiveSession();
+  const recent = useRecentSessions(5);
   const todayEntry = entries.find((entry) => entry.localDate === today);
+
+  const openWorkout = (sessionId: string) =>
+    router.push({ pathname: '/workout/[sessionId]', params: { sessionId } });
+  const cardStyle = [styles.card, { backgroundColor: theme.surface, borderColor: theme.border }];
 
   return (
     <ScrollView style={{ backgroundColor: theme.page }} contentContainerStyle={styles.content}>
-      <Text style={{ color: theme.textSecondary }}>Workouts arrive in M2 and M3.</Text>
-      <Link href="/weight" asChild>
+      {active ? (
         <Pressable
-          testID="today-weight"
-          accessibilityRole="link"
-          style={StyleSheet.flatten([
-            styles.card,
-            { backgroundColor: theme.surface, borderColor: theme.border },
-          ])}
+          testID="resume-workout"
+          accessibilityRole="button"
+          onPress={() => openWorkout(active.id)}
+          style={[styles.primary, { backgroundColor: theme.series1 }]}
         >
-          <Text style={[styles.title, { color: theme.textPrimary }]}>
-            {todayEntry ? "Today's weight" : 'Log your weight'}
-          </Text>
-          <Text style={{ color: theme.textSecondary }}>
-            {todayEntry ? formatWeight(todayEntry.weightKg, weightUnit) : 'Nothing logged today'}
+          <Text style={styles.primaryLabel}>Resume workout</Text>
+          <Text style={styles.primaryDetail}>
+            {active.title}, started {formatDate(active.localDate, 'EEE d MMM')}
           </Text>
         </Pressable>
-      </Link>
+      ) : (
+        <Pressable
+          testID="quick-workout"
+          accessibilityRole="button"
+          onPress={async () => openWorkout(await startQuickSession(getDb()))}
+          style={[styles.primary, { backgroundColor: theme.series1 }]}
+        >
+          <Text style={styles.primaryLabel}>Quick workout</Text>
+          <Text style={styles.primaryDetail}>Log any exercises you like</Text>
+        </Pressable>
+      )}
+
+      <Pressable
+        testID="today-weight"
+        accessibilityRole="button"
+        onPress={() => router.push('/weight')}
+        style={cardStyle}
+      >
+        <Text style={[styles.title, { color: theme.textPrimary }]}>
+          {todayEntry ? "Today's weight" : 'Log your weight'}
+        </Text>
+        <Text style={{ color: theme.textSecondary }}>
+          {todayEntry ? formatWeight(todayEntry.weightKg, weightUnit) : 'Nothing logged today'}
+        </Text>
+      </Pressable>
+
+      {recent.length > 0 ? (
+        <View style={styles.section}>
+          <Text style={[styles.title, { color: theme.textPrimary }]}>Recent workouts</Text>
+          {recent.map((session) => (
+            <Pressable
+              key={session.id}
+              testID={`recent-${session.id}`}
+              accessibilityRole="button"
+              onPress={() =>
+                router.push({
+                  pathname: '/workout/summary/[sessionId]',
+                  params: { sessionId: session.id },
+                })
+              }
+              style={[styles.row, { borderBottomColor: theme.gridline }]}
+            >
+              <Text style={{ color: theme.textPrimary }}>{session.title}</Text>
+              <Text style={{ color: theme.textSecondary }}>
+                {formatDate(session.localDate, 'EEE d MMM')}
+              </Text>
+            </Pressable>
+          ))}
+        </View>
+      ) : null}
     </ScrollView>
   );
 }
 
 const styles = StyleSheet.create({
   content: { padding: 16, gap: 16 },
+  primary: { minHeight: 72, borderRadius: 12, padding: 16, gap: 2, justifyContent: 'center' },
+  primaryLabel: { color: '#ffffff', fontSize: 18, fontWeight: '600' },
+  primaryDetail: { color: '#ffffff', fontSize: 13 },
   card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, padding: 16, gap: 4 },
   title: { fontSize: 17, fontWeight: '600' },
+  section: { gap: 4 },
+  row: {
+    flexDirection: 'row',
+    justifyContent: 'space-between',
+    alignItems: 'center',
+    minHeight: 48,
+    borderBottomWidth: StyleSheet.hairlineWidth,
+  },
 });

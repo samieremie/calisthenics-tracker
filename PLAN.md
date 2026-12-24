@@ -638,6 +638,13 @@ The smallest useful slice, and it exercises the whole stack.
 - **Done when:** switching kg/lb converts everything without changing stored data; a trend test with gaps passes
 
 ### M2: Exercise library and logging
+
+**Status: code complete (2026-12-24); phone check pending, in the same build as M1.** Verified in tests
+and the web preview, including a reload mid-workout. Still to check on the iPhone: force-quitting
+mid-workout, the keyboards, and scrolling through a long workout.
+
+The active workout's keep-awake arrives with the rest timer in M4. Records and streaks arrive in M6.
+
 - Seed exercises; library with custom exercises
 - Active workout: reps, holds, load, assistance, immediate save, resume; quick workouts; summary
 - **Done when:** killing the app mid-workout loses no logged set

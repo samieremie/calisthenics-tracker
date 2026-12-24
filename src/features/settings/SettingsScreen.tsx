@@ -1,3 +1,4 @@
+import { router } from 'expo-router';
 import { useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
 import { SegmentedControl } from '@/components/SegmentedControl';
@@ -131,6 +132,16 @@ export function SettingsScreen() {
         ) : null}
       </View>
 
+      <Pressable
+        testID="open-exercises"
+        accessibilityRole="button"
+        onPress={() => router.push('/exercises')}
+        style={[styles.libraryRow, { backgroundColor: theme.surface, borderColor: theme.border }]}
+      >
+        <Text style={labelStyle}>Exercise library</Text>
+        <Text style={{ color: theme.textSecondary }}>›</Text>
+      </Pressable>
+
       <DiagnosticsCard />
     </ScrollView>
   );
@@ -158,5 +169,14 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   goalSaveLabel: { color: '#ffffff', fontWeight: '600' },
+  libraryRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    minHeight: 48,
+    paddingHorizontal: 12,
+    borderWidth: StyleSheet.hairlineWidth,
+    borderRadius: 12,
+  },
   goalClear: { minHeight: 44, justifyContent: 'center' },
 });

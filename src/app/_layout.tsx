@@ -5,6 +5,7 @@ import { useEffect, useState } from 'react';
 import { StyleSheet, Text, View } from 'react-native';
 import { GestureHandlerRootView } from 'react-native-gesture-handler';
 import { openDb, type AppDb } from '@/db/client';
+import { seedExercises } from '@/db/repositories/exercises';
 import { useTheme } from '@/theme/useTheme';
 import migrations from '../../drizzle/migrations';
 
@@ -26,8 +27,17 @@ function MigratedApp({ db }: { db: AppDb }) {
   const theme = useTheme();
   const { success, error } = useMigrations(db, migrations);
 
+  const [seeded, setSeeded] = useState(false);
+  const [seedError, setSeedError] = useState<Error | null>(null);
+
+  useEffect(() => {
+    if (!success) return;
+    seedExercises(db).then(() => setSeeded(true), setSeedError);
+  }, [db, success]);
+
   if (error) return <StartupError title="Database update failed" error={error} />;
-  if (!success) return <BlankScreen />;
+  if (seedError) return <StartupError title="Couldn't set up exercises" error={seedError} />;
+  if (!success || !seeded) return <BlankScreen />;
 
   return (
     <GestureHandlerRootView style={styles.root}>
@@ -42,6 +52,19 @@ function MigratedApp({ db }: { db: AppDb }) {
         }}
       >
         <Stack.Screen name="settings" options={{ headerShown: true, title: 'Settings' }} />
+        <Stack.Screen name="exercises/index" options={{ headerShown: true, title: 'Exercises' }} />
+        <Stack.Screen
+          name="workout/[sessionId]"
+          options={{ headerShown: true, title: 'Workout' }}
+        />
+        <Stack.Screen
+          name="workout/add-exercise"
+          options={{ headerShown: true, title: 'Choose exercise' }}
+        />
+        <Stack.Screen
+          name="workout/summary/[sessionId]"
+          options={{ headerShown: true, title: 'Workout summary' }}
+        />
       </Stack>
     </GestureHandlerRootView>
   );
