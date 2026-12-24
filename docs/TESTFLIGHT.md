@@ -33,11 +33,12 @@ Wait for the `npm ci` output to finish. If you aren't sure it ran, run `npm ci` 
 Run these one at a time:
 
 ```bash
-npx eas-cli@27.5.0 login
+npx eas-cli@27.5.0 login --device
 npx eas-cli@27.5.0 init
 ```
 
-- **`login`:** enter your Expo username and password.
+- **`login --device`:** follow the link it prints and enter the code or number it shows. Plain
+  `login` opens a `localhost` page that can't work in a Codespace.
 - **`init`:** answer **Yes** to creating the project. This adds a project ID to `app.json`.
 
 ## Part 4: Start the build (5 minutes, then wait)
