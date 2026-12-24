@@ -20,8 +20,7 @@ account and no server.
 | Progression | The app suggests next targets and you confirm them |
 | First-version features | Skill progressions, timed holds and added weight, rest timer, personal records and streaks |
 | Body data | Weight only, with a kg/lb toggle and a goal weight |
-| Testing on a phone | Expo Go during development |
-| Long-term install | TestFlight, using your Apple Developer account |
+| Testing on a phone | TestFlight, built from GitHub Codespaces. Expo Go is blocked by the company firewall on your only computer |
 
 ### Defaults I chose (tell me if you want any changed)
 
@@ -111,30 +110,17 @@ servers are unreachable from it. **So your phone can't connect to a dev server r
 
 ### Getting it onto your phone
 
-**During development: Expo Go**
-1. On your computer, get the latest code and run `npm install`, then `npx expo start`.
-2. Scan the QR code with the Camera (iPhone) or Expo Go (Android). Changes reload automatically.
+Your only computer is a work laptop, and its company firewall blocks the Expo dev server. **So
+TestFlight is both the test route and the real install, and the laptop only needs a browser.** The
+steps are in `docs/TESTFLIGHT.md`.
 
-Rules this sets for the build:
-- Use only native modules included in Expo Go. Everything in §2 is expected to qualify, which M0
-  confirms on your phone; anything that doesn't gets replaced rather than forcing a custom build.
-- The app only opens while the dev server is reachable, so **Expo Go isn't how you'd use it at the
-  park or gym day to day**.
-- `expo-notifications` warns that it's "not fully supported" in Expo Go. Its warning says local
-  notifications remain available on Android, and the rest timer only uses local ones. M4 checks the
-  behavior on your phone.
-
-**For real use: TestFlight**
-
-With your Apple Developer account, an EAS build goes to TestFlight (run from your computer, since
-Expo's servers aren't reachable from here). It runs offline like any other app. **This can come
-before M8** as soon as you want to train with the app. TestFlight builds expire after 90 days, so
-upload a new build before then, or use an ad hoc install.
-
-**Data doesn't move automatically:** anything logged in Expo Go stays separate from the TestFlight
-app. Treat Expo Go data as test data, or move it with backup and restore (M7).
-
-On Android, the equivalent is an EAS build to an APK, installed directly.
+- Builds start from **GitHub Codespaces** (a terminal in the browser, on GitHub's servers) and run on
+  EAS. A fully automated GitHub Actions build won't work for the first build: `eas-cli` refuses to
+  create a distribution certificate non-interactively, and Codespaces allows the interactive login.
+- Changes arrive in **batches through a new build**, not by instant reload, so milestones should
+  group phone checks together. The web preview here covers layout checks in between.
+- TestFlight builds expire after 90 days, so upload a new one before then.
+- Expo's free plan limits builds per month, and Codespaces limits free hours per month.
 
 ---
 
@@ -630,7 +616,7 @@ Each milestone ends in something you can check. Tests are written alongside the 
 
 ### M0: Foundation and build proof
 
-**Status: code complete; waiting on the Expo Go check on your iPhone.** Verified here: type check,
+**Status: code complete; waiting on the Setup check on your iPhone, through TestFlight.** Verified here: type check,
 lint, tests, iOS bundle build, and the web preview (including saved data across a reload). In the
 preview, 9 of the 11 module checks ran; `expo-haptics` and `expo-notifications` need a phone.
 
@@ -639,9 +625,9 @@ preview, 9 of the 11 module checks ran; `expo-haptics` and `expo-notifications` 
 - **First, settle the SDK:** check which SDK your Expo Go supports, and pin the §2 versions to it
 - **Prove the risky assumptions:** the `jest-expo` version works with this SDK; repository tests run
   on sql.js; TypeScript version; whether web preview works with `expo-sqlite`; the full §2 module
-  list loads in Expo Go
-- **Done when:** tests pass, and a hello-database screen runs in Expo Go on your phone, **or** the
-  blocker is reported with what it takes to fix
+  list loads on the phone
+- **Done when:** tests pass, and a hello-database screen runs on your phone through TestFlight, **or**
+  the blocker is reported with what it takes to fix
 
 ### M1: Weight tracking
 The smallest useful slice, and it exercises the whole stack.
@@ -661,8 +647,8 @@ The smallest useful slice, and it exercises the whole stack.
 
 ### M4: Rest timer
 - Absolute-time timer, notification, haptics, controls, permission flow, keep-awake
-- **Done when:** in Expo Go on your phone, alerts arrive with the screen locked, and measured
-  accuracy is reported. If Expo Go limits this, confirm it on a TestFlight build instead
+- **Done when:** in a TestFlight build on your phone, alerts arrive with the screen locked, and
+  measured accuracy is reported
 
 ### M5: Progress views
 - Period functions, Day/Week/Month screens, chart components, exercise detail, list views, dark-theme heatmap steps
@@ -732,10 +718,9 @@ the device checks.
 
 | Risk | Impact | Mitigation |
 |---|---|---|
-| Your phone can't reach a dev server on this machine | You run the dev server on your computer after each batch of work | Hand over code through git; each milestone lists what to check on the phone |
-| Expo Go needs an SDK whose packages aren't on the mirror here | Tests here can't match what your phone runs | Settled first in M0; recheck the mirror, since it may catch up soon |
-| Expo Go limits a feature | Rest alerts may not behave as in the final app | Checked in M4; a TestFlight build is the fallback |
-| Mirror and SDK version gaps | Install or build failures | Pinned versions and lockfile; settled in M0 |
+| Each phone check needs a cloud build | Slower feedback, and limited free builds | Batch phone checks; rely on tests and the web preview in between |
+| First build fails on Apple setup | Delays M0 | Steps in `docs/TESTFLIGHT.md`; this route hasn't been run end to end yet |
+| Mirror and SDK version gaps | Install or build failures | Pinned versions and lockfile |
 | Web preview behaves differently from phones, or doesn't work with `expo-sqlite` | Less visual checking here | Domain logic is tested in Node regardless; real phone checks are required |
 | Android delays timer notifications | Late rest alerts | Measured in M4; foreground timer and haptic still accurate |
 | Phone lost with no backup | All history lost | Backup reminder; this comes with choosing no cloud storage |
@@ -748,8 +733,7 @@ the device checks.
 ## 17. Still open
 
 1. **App name and icon:** needed at the first TestFlight build. "Calisthenics Tracker" is a placeholder.
-2. **Getting code to your computer:** you'll use a private GitHub repo, but this machine can't reach
-   GitHub, so the code needs another route off this machine first.
 
-**Your setup:** iPhone, Expo Go on SDK 58, a computer on the same Wi-Fi, an Apple Developer account
-and a GitHub account.
+**Your setup:** iPhone, a Windows work laptop behind a company firewall, an Apple Developer account,
+and a private GitHub repo (`samieremie/calisthenics-tracker`). Code moves by bundle file from this
+machine to the laptop, then to GitHub.

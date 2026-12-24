@@ -3,6 +3,10 @@
 Working title. Offline iPhone and Android app for calisthenics programs, progress and body weight.
 The full design is in [PLAN.md](PLAN.md).
 
+## Install on your iPhone (TestFlight)
+
+Follow [docs/TESTFLIGHT.md](docs/TESTFLIGHT.md). It needs only a browser.
+
 ## Run on your phone (Expo Go)
 
 Needs Node 22.13 or newer, on a computer on the same Wi-Fi as your phone.
