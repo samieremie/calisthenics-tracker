@@ -14,6 +14,7 @@ import {
   type SessionExercise,
   type SessionSet,
 } from '@/db/repositories/sessions';
+import { formatTargets } from '@/domain/programs';
 import type { WeightUnit } from '@/domain/units';
 import {
   defaultSetValues,
@@ -72,7 +73,7 @@ export function ExerciseCard({
   unit: WeightUnit;
   isFirst: boolean;
   isLast: boolean;
-  onSetLogged: () => void;
+  onSetLogged: (restSeconds: number | null) => void;
 }) {
   const theme = useTheme();
   const db = getDb();
@@ -140,6 +141,25 @@ export function ExerciseCard({
         />
       </View>
 
+      {entry.targetSets !== null && entry.targetMin !== null && entry.targetMax !== null ? (
+        <Text testID="target-line" style={{ color: theme.textPrimary }}>
+          Target:{' '}
+          {formatTargets(
+            {
+              targetSets: entry.targetSets,
+              targetMin: entry.targetMin,
+              targetMax: entry.targetMax,
+              targetLoadKg: entry.targetLoadKg,
+            },
+            tracking,
+            unit,
+          )}
+          {' · '}
+          {sets.filter((set) => !set.isWarmup).length} of {entry.targetSets} sets done
+        </Text>
+      ) : null}
+      {entry.notes ? <Text style={{ color: theme.textSecondary }}>{entry.notes}</Text> : null}
+
       {lastTime ? (
         <Text testID="last-time" style={{ color: theme.textSecondary }}>
           Last time: {lastTime}
@@ -203,11 +223,14 @@ export function ExerciseCard({
           tracking={tracking}
           supportsLoad={exercise.supportsLoad}
           unit={unit}
-          initial={defaultSetValues(sets, last.sets, unit)}
+          initial={defaultSetValues(sets, last.sets, unit, {
+            min: entry.targetMin,
+            loadKg: entry.targetLoadKg,
+          })}
           submitLabel="Log set"
           onSubmit={async (set) => {
             await logSet(db, entry.id, set);
-            onSetLogged();
+            onSetLogged(entry.restSeconds);
           }}
         />
       ) : null}

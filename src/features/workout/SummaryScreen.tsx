@@ -14,6 +14,7 @@ import {
   summarizeSets,
 } from '@/domain/workout';
 import { useTheme } from '@/theme/useTheme';
+import { useEnrollment } from '../programs/useProgramData';
 import { useSettings } from '../settings/useSettings';
 import { useExerciseMap, useSessionData } from './useWorkoutData';
 
@@ -81,6 +82,7 @@ export function SummaryScreen({ sessionId }: { sessionId: string }) {
   const { weightUnit: unit } = useSettings();
   const exerciseMap = useExerciseMap();
   const { session, loaded, entries, setsByEntry } = useSessionData(sessionId);
+  const enrollment = useEnrollment(session?.enrollmentId);
 
   if (!loaded) return <View style={[styles.fill, { backgroundColor: theme.page }]} />;
   if (!session || session.status === 'discarded') return <Redirect href="/" />;
@@ -113,6 +115,12 @@ export function SummaryScreen({ sessionId }: { sessionId: string }) {
           />
         ) : null}
       </View>
+
+      {enrollment?.status === 'completed' ? (
+        <Text testID="program-complete" style={[styles.sectionTitle, { color: theme.textPrimary }]}>
+          ✓ Program complete. Well done! Choose your next one in the Programs tab.
+        </Text>
+      ) : null}
 
       <Review key={session.id} session={session} />
 

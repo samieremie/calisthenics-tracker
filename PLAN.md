@@ -648,6 +648,18 @@ The active workout's keep-awake arrives with the rest timer in M4. Records and s
 - **Done when:** killing the app mid-workout loses no logged set
 
 ### M3: Programs
+
+**Status: code complete (2026-12-24); phone check pending, in the same build as M4.** Verified in tests
+and the web preview, including a program run from first day to last and an upgrade test from the
+database already on your phone. Starter programs, skill ladders and suggestions arrive in M6.
+
+Differences from the original design:
+- Targets are copied onto `session_exercises`, not each `session_sets` row, since a target applies to
+  an exercise, and sets are only created as they're logged. History is protected the same way.
+- Week count is taken from `program_weeks` rather than stored separately, so they can't disagree.
+- Enrollments have no `paused` status: a missed day already waits, so pausing adds nothing for now.
+- `target_overrides` and `suggestions` are added with M6, when they're first used.
+
 - Schema, program detail, builder with week copy, enrollment, next-workout logic, Today screen, skip
 - Target snapshots in sessions
 - **Done when:** a multi-week program runs from first to last day in an integration test, and

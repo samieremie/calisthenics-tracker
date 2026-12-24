@@ -2,6 +2,7 @@ import { and, asc, desc, eq, inArray, ne } from 'drizzle-orm';
 import { toLocalDate } from '@/domain/dates';
 import type { LoggedSet } from '@/domain/workout';
 import { newId } from '../ids';
+import { advanceEnrollment } from './programs';
 import { sessionExercises, sessions, sessionSets } from '../schema';
 import type { Db } from '../types';
 
@@ -145,15 +146,23 @@ export async function listSessionSets(db: Db, sessionId: string): Promise<Sessio
   return rows.map((row) => row.set);
 }
 
+/** Finishing a program workout also moves that program on to its next day. */
 export async function finishSession(
   db: Db,
   sessionId: string,
   now: Date = new Date(),
 ): Promise<void> {
-  await db
-    .update(sessions)
-    .set({ status: 'completed', endedAt: now.toISOString() })
-    .where(and(eq(sessions.id, sessionId), eq(sessions.status, 'in_progress')));
+  db.transaction((tx) => {
+    const session = tx.select().from(sessions).where(eq(sessions.id, sessionId)).get();
+    if (!session || session.status !== 'in_progress') return;
+    tx.update(sessions)
+      .set({ status: 'completed', endedAt: now.toISOString() })
+      .where(eq(sessions.id, sessionId))
+      .run();
+    if (session.enrollmentId && session.programDayId) {
+      advanceEnrollment(tx, session.enrollmentId, session.programDayId, toLocalDate(now));
+    }
+  });
 }
 
 export async function discardSession(

@@ -77,12 +77,14 @@ function valuesFrom(set: LoggedSet, unit: WeightUnit, isWarmup: boolean): SetVal
 
 /**
  * What the next set starts with: the previous set this session, otherwise the matching set from last
- * time, otherwise the last set from then, otherwise blank. Warm-ups don't suggest working sets.
+ * time, otherwise the last set from then, otherwise the program's target, otherwise blank. Warm-ups
+ * don't suggest working sets.
  */
 export function defaultSetValues(
   thisSession: readonly LoggedSet[],
   lastTime: readonly LoggedSet[],
   unit: WeightUnit,
+  target?: { min: number | null; loadKg: number | null } | null,
 ): SetValues {
   const working = lastTime.filter((set) => !set.isWarmup);
   const currentWorking = thisSession.filter((set) => !set.isWarmup);
@@ -91,7 +93,12 @@ export function defaultSetValues(
     working[currentWorking.length] ??
     working[working.length - 1];
   if (source) return valuesFrom(source, unit, false);
-  return { amount: '', load: '', assist: '', isWarmup: false };
+  return {
+    amount: target?.min ? String(target.min) : '',
+    load: target?.loadKg ? formatWeightValue(target.loadKg, unit) : '',
+    assist: '',
+    isWarmup: false,
+  };
 }
 
 export function setValuesFromLogged(set: LoggedSet, unit: WeightUnit): SetValues {

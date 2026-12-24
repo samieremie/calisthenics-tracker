@@ -52,6 +52,22 @@ function MigratedApp({ db }: { db: AppDb }) {
         }}
       >
         <Stack.Screen name="settings" options={{ headerShown: true, title: 'Settings' }} />
+        <Stack.Screen
+          name="programs/[id]/index"
+          options={{ headerShown: true, title: 'Program' }}
+        />
+        <Stack.Screen
+          name="programs/[id]/edit"
+          options={{ headerShown: true, title: 'Edit program' }}
+        />
+        <Stack.Screen
+          name="programs/[id]/enroll"
+          options={{ headerShown: true, title: 'Start program' }}
+        />
+        <Stack.Screen
+          name="programs/add-exercise"
+          options={{ headerShown: true, title: 'Choose exercise' }}
+        />
         <Stack.Screen name="exercises/index" options={{ headerShown: true, title: 'Exercises' }} />
         <Stack.Screen
           name="workout/[sessionId]"

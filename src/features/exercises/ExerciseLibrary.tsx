@@ -2,6 +2,7 @@ import { asc, isNull } from 'drizzle-orm';
 import { useLiveQuery } from 'drizzle-orm/expo-sqlite';
 import { useMemo, useState } from 'react';
 import { FlatList, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Chip } from '@/components/Chip';
 import { confirmDestructive } from '@/components/confirm';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import type { ExercisePattern, TrackingType } from '@/content/exercises';
@@ -22,35 +23,6 @@ const TRACKING: { value: TrackingType; label: string }[] = [
   { value: 'reps', label: 'Reps' },
   { value: 'hold', label: 'Timed hold' },
 ];
-
-function Chip({
-  label,
-  selected,
-  testID,
-  onPress,
-}: {
-  label: string;
-  selected: boolean;
-  testID: string;
-  onPress: () => void;
-}) {
-  const theme = useTheme();
-  return (
-    <Pressable
-      testID={testID}
-      accessibilityRole="button"
-      accessibilityState={{ selected }}
-      onPress={onPress}
-      style={StyleSheet.flatten([
-        styles.chip,
-        { borderColor: theme.axis },
-        selected && { backgroundColor: theme.series1, borderColor: theme.series1 },
-      ])}
-    >
-      <Text style={{ color: selected ? '#ffffff' : theme.textPrimary }}>{label}</Text>
-    </Pressable>
-  );
-}
 
 function CreateExerciseForm({
   initialName,
@@ -301,14 +273,6 @@ const styles = StyleSheet.create({
   input: { minHeight: 44, borderWidth: 1, borderRadius: 8, paddingHorizontal: 12, fontSize: 16 },
   chipRow: { flexDirection: 'row', gap: 8 },
   chips: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
-  chip: {
-    minHeight: 40,
-    paddingHorizontal: 14,
-    borderRadius: 20,
-    borderWidth: 1,
-    alignItems: 'center',
-    justifyContent: 'center',
-  },
   createLink: { minHeight: 44, justifyContent: 'center' },
   form: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, padding: 12, gap: 12 },
   formTitle: { fontSize: 17, fontWeight: '600' },

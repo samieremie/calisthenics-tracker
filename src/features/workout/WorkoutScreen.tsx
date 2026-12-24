@@ -121,7 +121,12 @@ export function WorkoutScreen({ sessionId }: { sessionId: string }) {
               unit={unit}
               isFirst={index === 0}
               isLast={index === entries.length - 1}
-              onSetLogged={() => restTimerStore.getState().start(defaultRestSeconds, timerSound)}
+              onSetLogged={(restSeconds) => {
+                // A rest of zero in a program means go straight on, so no timer runs.
+                const seconds = restSeconds ?? defaultRestSeconds;
+                if (seconds > 0) restTimerStore.getState().start(seconds, timerSound);
+                else restTimerStore.getState().skip();
+              }}
             />
           );
         })}

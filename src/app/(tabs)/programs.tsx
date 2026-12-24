@@ -1,5 +1,1 @@
-import { PlaceholderScreen } from '@/components/PlaceholderScreen';
-
-export default function ProgramsScreen() {
-  return <PlaceholderScreen title="Programs" milestone="M3" />;
-}
+export { ProgramsScreen as default } from '@/features/programs/ProgramsScreen';

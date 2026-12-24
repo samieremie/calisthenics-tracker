@@ -22,6 +22,13 @@
       "when": 1798110793371,
       "tag": "0002_ambiguous_bruce_banner",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "6",
+      "when": 1798118913027,
+      "tag": "0003_amusing_paibok",
+      "breakpoints": true
     }
   ]
 }
