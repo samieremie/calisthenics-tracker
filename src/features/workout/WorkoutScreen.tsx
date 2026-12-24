@@ -1,3 +1,4 @@
+import { useKeepAwake } from 'expo-keep-awake';
 import { Redirect, router, Stack } from 'expo-router';
 import { useEffect, useState } from 'react';
 import { Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
@@ -6,6 +7,8 @@ import { getDb } from '@/db/client';
 import { discardSession, finishSession } from '@/db/repositories/sessions';
 import { elapsedSeconds, formatDuration, summarizeSets } from '@/domain/workout';
 import { useTheme } from '@/theme/useTheme';
+import { restTimerStore } from '../restTimer/instance';
+import { RestTimerBar } from '../restTimer/RestTimerBar';
 import { useSettings } from '../settings/useSettings';
 import { ExerciseCard } from './ExerciseCard';
 import { useExerciseMap, useSessionData } from './useWorkoutData';
@@ -25,12 +28,28 @@ function ElapsedTime({ startedAt }: { startedAt: string }) {
   );
 }
 
+function KeepScreenAwake() {
+  useKeepAwake('workout');
+  return null;
+}
+
 export function WorkoutScreen({ sessionId }: { sessionId: string }) {
   const theme = useTheme();
   const db = getDb();
-  const { weightUnit: unit } = useSettings();
+  const {
+    weightUnit: unit,
+    defaultRestSeconds,
+    timerSound,
+    keepAwake,
+    restAlertsAsked,
+  } = useSettings();
   const exerciseMap = useExerciseMap();
   const { session, loaded, entries, setsByEntry } = useSessionData(sessionId);
+
+  // A rest that was running when the app closed carries on, since it's based on an end time.
+  useEffect(() => {
+    void restTimerStore.getState().restore(timerSound);
+  }, [timerSound]);
 
   if (!loaded) return <View style={[styles.fill, { backgroundColor: theme.page }]} />;
   if (!session || session.status === 'discarded') return <Redirect href="/" />;
@@ -44,6 +63,7 @@ export function WorkoutScreen({ sessionId }: { sessionId: string }) {
       'Anything logged in it will be removed from your history.',
       'Discard',
       () => {
+        restTimerStore.getState().skip();
         void discardSession(db, sessionId);
         router.replace('/');
       },
@@ -57,77 +77,84 @@ export function WorkoutScreen({ sessionId }: { sessionId: string }) {
         'No working sets are logged, so this workout will be discarded.',
         'Discard',
         () => {
+          restTimerStore.getState().skip();
           void discardSession(db, sessionId);
           router.replace('/');
         },
       );
       return;
     }
+    restTimerStore.getState().skip();
     await finishSession(db, sessionId);
     router.replace({ pathname: '/workout/summary/[sessionId]', params: { sessionId } });
   };
 
   return (
-    <ScrollView
-      style={{ backgroundColor: theme.page }}
-      contentContainerStyle={styles.content}
-      keyboardShouldPersistTaps="handled"
-      keyboardDismissMode="on-drag"
-      automaticallyAdjustKeyboardInsets
-    >
-      <Stack.Screen options={{ title: session.title }} />
-      <ElapsedTime startedAt={session.startedAt} />
-
-      {entries.length === 0 ? (
-        <Text style={{ color: theme.textSecondary }}>
-          Add your first exercise to start logging sets.
-        </Text>
-      ) : null}
-
-      {entries.map((entry, index) => {
-        const exercise = exerciseMap.get(entry.exerciseId);
-        if (!exercise) return null;
-        return (
-          <ExerciseCard
-            key={entry.id}
-            entry={entry}
-            exercise={exercise}
-            sets={setsByEntry.get(entry.id) ?? []}
-            sessionId={sessionId}
-            unit={unit}
-            isFirst={index === 0}
-            isLast={index === entries.length - 1}
-          />
-        );
-      })}
-
-      <Pressable
-        testID="add-exercise"
-        accessibilityRole="button"
-        onPress={() => router.push({ pathname: '/workout/add-exercise', params: { sessionId } })}
-        style={[styles.secondary, { borderColor: theme.series1 }]}
+    <View style={[styles.fill, { backgroundColor: theme.page }]}>
+      {keepAwake ? <KeepScreenAwake /> : null}
+      <ScrollView
+        style={{ backgroundColor: theme.page }}
+        contentContainerStyle={styles.content}
+        keyboardShouldPersistTaps="handled"
+        keyboardDismissMode="on-drag"
+        automaticallyAdjustKeyboardInsets
       >
-        <Text style={[styles.secondaryLabel, { color: theme.textPrimary }]}>+ Add exercise</Text>
-      </Pressable>
+        <Stack.Screen options={{ title: session.title }} />
+        <ElapsedTime startedAt={session.startedAt} />
 
-      <Pressable
-        testID="finish-workout"
-        accessibilityRole="button"
-        onPress={finish}
-        style={[styles.primary, { backgroundColor: theme.series1 }]}
-      >
-        <Text style={styles.primaryLabel}>Finish workout</Text>
-      </Pressable>
+        {entries.length === 0 ? (
+          <Text style={{ color: theme.textSecondary }}>
+            Add your first exercise to start logging sets.
+          </Text>
+        ) : null}
 
-      <Pressable
-        testID="discard-workout"
-        accessibilityRole="button"
-        onPress={discard}
-        style={styles.discard}
-      >
-        <Text style={{ color: theme.critical }}>Discard workout</Text>
-      </Pressable>
-    </ScrollView>
+        {entries.map((entry, index) => {
+          const exercise = exerciseMap.get(entry.exerciseId);
+          if (!exercise) return null;
+          return (
+            <ExerciseCard
+              key={entry.id}
+              entry={entry}
+              exercise={exercise}
+              sets={setsByEntry.get(entry.id) ?? []}
+              sessionId={sessionId}
+              unit={unit}
+              isFirst={index === 0}
+              isLast={index === entries.length - 1}
+              onSetLogged={() => restTimerStore.getState().start(defaultRestSeconds, timerSound)}
+            />
+          );
+        })}
+
+        <Pressable
+          testID="add-exercise"
+          accessibilityRole="button"
+          onPress={() => router.push({ pathname: '/workout/add-exercise', params: { sessionId } })}
+          style={[styles.secondary, { borderColor: theme.series1 }]}
+        >
+          <Text style={[styles.secondaryLabel, { color: theme.textPrimary }]}>+ Add exercise</Text>
+        </Pressable>
+
+        <Pressable
+          testID="finish-workout"
+          accessibilityRole="button"
+          onPress={finish}
+          style={[styles.primary, { backgroundColor: theme.series1 }]}
+        >
+          <Text style={styles.primaryLabel}>Finish workout</Text>
+        </Pressable>
+
+        <Pressable
+          testID="discard-workout"
+          accessibilityRole="button"
+          onPress={discard}
+          style={styles.discard}
+        >
+          <Text style={{ color: theme.critical }}>Discard workout</Text>
+        </Pressable>
+      </ScrollView>
+      <RestTimerBar alertsAsked={restAlertsAsked} />
+    </View>
   );
 }
 

@@ -519,7 +519,8 @@ stay tied to what they represent and never change based on rank or filter.
   reschedules it.
 - At zero in the foreground: haptic and optional sound, with no duplicate notification.
 - Controls: −15s, +15s, skip. Changes affect this rest only.
-- Notification permission is requested the first time the timer runs, with a short explanation. If
+- The first rest shows a short explanation with **Turn on alerts / Not now**, and only then does
+  iOS ask for notification permission. It can be turned on later in Settings. If
   denied, the timer still works in the app and says alerts are off.
 - **Device test needed:** Android may delay non-exact notifications under battery optimization, and
   silent mode affects sound on iPhone. M4 checks how accurate this is and whether it's acceptable.
@@ -653,6 +654,11 @@ The active workout's keep-awake arrives with the rest timer in M4. Records and s
   editing it afterwards leaves history unchanged
 
 ### M4: Rest timer
+
+**Status: code complete (2026-12-24); phone check pending.** Verified in tests and the web preview,
+including a rest surviving a reload and a real countdown to zero. Still to check on the iPhone:
+the permission prompt, alerts with the screen locked and their accuracy, sound, haptics, keep-awake.
+
 - Absolute-time timer, notification, haptics, controls, permission flow, keep-awake
 - **Done when:** in a TestFlight build on your phone, alerts arrive with the screen locked, and
   measured accuracy is reported

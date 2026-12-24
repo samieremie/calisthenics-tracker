@@ -63,6 +63,7 @@ export function ExerciseCard({
   unit,
   isFirst,
   isLast,
+  onSetLogged,
 }: {
   entry: SessionExercise;
   exercise: Exercise;
@@ -71,6 +72,7 @@ export function ExerciseCard({
   unit: WeightUnit;
   isFirst: boolean;
   isLast: boolean;
+  onSetLogged: () => void;
 }) {
   const theme = useTheme();
   const db = getDb();
@@ -205,6 +207,7 @@ export function ExerciseCard({
           submitLabel="Log set"
           onSubmit={async (set) => {
             await logSet(db, entry.id, set);
+            onSetLogged();
           }}
         />
       ) : null}

@@ -1,13 +1,16 @@
 import { router } from 'expo-router';
 import { useState } from 'react';
-import { Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { Pressable, ScrollView, StyleSheet, Switch, Text, TextInput, View } from 'react-native';
 import { SegmentedControl } from '@/components/SegmentedControl';
 import { getDb } from '@/db/client';
 import { deleteSetting, setSetting } from '@/db/repositories/settings';
+import { clampDefaultRest, REST_ADJUST_S } from '@/domain/restTimer';
 import { SETTING_KEYS } from '@/domain/settings';
+import { formatDuration } from '@/domain/workout';
 import { formatWeightValue, resolveWeightInput, type WeightUnit } from '@/domain/units';
 import type { WeekStart } from '@/domain/weightTrend';
 import { DiagnosticsCard } from '@/features/diagnostics/DiagnosticsCard';
+import { RestAlertsRow } from '@/features/restTimer/RestAlertsRow';
 import { useTheme } from '@/theme/useTheme';
 import { useSettings } from './useSettings';
 
@@ -22,7 +25,14 @@ const WEEK_STARTS: { value: WeekStart; label: string }[] = [
 
 export function SettingsScreen() {
   const theme = useTheme();
-  const { weightUnit: unit, goalWeightKg: goalKg, weekStart } = useSettings();
+  const {
+    weightUnit: unit,
+    goalWeightKg: goalKg,
+    weekStart,
+    defaultRestSeconds,
+    timerSound,
+    keepAwake,
+  } = useSettings();
   const initialGoalText = goalKg === null ? '' : formatWeightValue(goalKg, unit);
   const [goalText, setGoalText] = useState(initialGoalText);
   const [goalError, setGoalError] = useState<string | null>(null);
@@ -35,6 +45,9 @@ export function SettingsScreen() {
     setGoalText(initialGoalText);
     setGoalError(null);
   }
+
+  const saveRest = (seconds: number) =>
+    void setSetting(getDb(), SETTING_KEYS.defaultRestSeconds, String(clampDefaultRest(seconds)));
 
   const saveGoal = async () => {
     const result = resolveWeightInput(goalText, unit, goalKg ?? undefined);
@@ -132,6 +145,60 @@ export function SettingsScreen() {
         ) : null}
       </View>
 
+      <View style={styles.section}>
+        <Text style={labelStyle}>Default rest between sets</Text>
+        <View style={styles.restRow}>
+          <Pressable
+            testID="rest-decrease"
+            accessibilityRole="button"
+            accessibilityLabel="15 seconds less rest"
+            onPress={() => saveRest(defaultRestSeconds - REST_ADJUST_S)}
+            style={[styles.restButton, { backgroundColor: theme.gridline }]}
+          >
+            <Text style={[styles.restButtonLabel, { color: theme.textPrimary }]}>−</Text>
+          </Pressable>
+          <Text testID="rest-value" style={[styles.restValue, { color: theme.textPrimary }]}>
+            {formatDuration(defaultRestSeconds)}
+          </Text>
+          <Pressable
+            testID="rest-increase"
+            accessibilityRole="button"
+            accessibilityLabel="15 seconds more rest"
+            onPress={() => saveRest(defaultRestSeconds + REST_ADJUST_S)}
+            style={[styles.restButton, { backgroundColor: theme.gridline }]}
+          >
+            <Text style={[styles.restButtonLabel, { color: theme.textPrimary }]}>+</Text>
+          </Pressable>
+        </View>
+        <View style={styles.switchRow}>
+          <Text style={[styles.switchLabel, { color: theme.textPrimary }]}>
+            Sound when rest ends
+          </Text>
+          <Switch
+            testID="timer-sound"
+            accessibilityLabel="Sound when rest ends"
+            value={timerSound}
+            onValueChange={(value) =>
+              void setSetting(getDb(), SETTING_KEYS.timerSound, String(value))
+            }
+          />
+        </View>
+        <View style={styles.switchRow}>
+          <Text style={[styles.switchLabel, { color: theme.textPrimary }]}>
+            Keep screen on during workouts
+          </Text>
+          <Switch
+            testID="keep-awake"
+            accessibilityLabel="Keep screen on during workouts"
+            value={keepAwake}
+            onValueChange={(value) =>
+              void setSetting(getDb(), SETTING_KEYS.keepAwake, String(value))
+            }
+          />
+        </View>
+        <RestAlertsRow />
+      </View>
+
       <Pressable
         testID="open-exercises"
         accessibilityRole="button"
@@ -169,6 +236,24 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   goalSaveLabel: { color: '#ffffff', fontWeight: '600' },
+  restRow: { flexDirection: 'row', alignItems: 'center', gap: 16 },
+  restButton: {
+    width: 44,
+    height: 44,
+    borderRadius: 8,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  restButtonLabel: { fontSize: 22, fontWeight: '600' },
+  restValue: { minWidth: 56, fontSize: 18, fontWeight: '600', textAlign: 'center' },
+  switchRow: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'space-between',
+    gap: 12,
+    minHeight: 44,
+  },
+  switchLabel: { flex: 1 },
   libraryRow: {
     flexDirection: 'row',
     alignItems: 'center',
