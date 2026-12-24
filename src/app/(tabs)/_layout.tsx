@@ -1,6 +1,7 @@
 import { Ionicons } from '@expo/vector-icons';
-import { Tabs } from 'expo-router';
+import { Link, Tabs } from 'expo-router';
 import type { ComponentProps } from 'react';
+import { Pressable } from 'react-native';
 import { useTheme } from '@/theme/useTheme';
 
 type IconName = ComponentProps<typeof Ionicons>['name'];
@@ -25,6 +26,19 @@ export default function TabsLayout() {
         headerTintColor: theme.textPrimary,
         // The default border comes from the light navigation theme, so it glares in dark mode.
         headerShadowVisible: false,
+        headerRight: () => (
+          <Link href="/settings" asChild>
+            <Pressable
+              testID="open-settings"
+              accessibilityRole="button"
+              accessibilityLabel="Settings"
+              hitSlop={8}
+              style={{ paddingHorizontal: 16, minHeight: 44, justifyContent: 'center' }}
+            >
+              <Ionicons name="settings-outline" size={22} color={theme.textPrimary} />
+            </Pressable>
+          </Link>
+        ),
       }}
     >
       {TABS.map(({ name, title, icon }) => (

@@ -79,6 +79,9 @@
     ],
     "moduleNameMapper": {
       "^@/(.*)$": "<rootDir>/src/$1"
+    },
+    "transform": {
+      "\\.mjs$": "babel-jest"
     }
   }
 }

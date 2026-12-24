@@ -27,10 +27,7 @@ export function DiagnosticsCard() {
     <View style={[styles.card, { backgroundColor: theme.surface, borderColor: theme.border }]}>
       <Text style={[styles.title, { color: theme.textPrimary }]}>Setup check</Text>
       <Text style={{ color: theme.textSecondary }}>
-        Database opens recorded: {data[0]?.value ?? '...'}
-      </Text>
-      <Text style={[styles.hint, { color: theme.textMuted }]}>
-        Reload the app: this number should go up, which shows the data was saved.
+        Times this check has run: {data[0]?.value ?? '...'}
       </Text>
       {results === null ? (
         <Text style={{ color: theme.textSecondary }}>Checking native modules...</Text>
@@ -52,5 +49,4 @@ export function DiagnosticsCard() {
 const styles = StyleSheet.create({
   card: { borderWidth: StyleSheet.hairlineWidth, borderRadius: 12, padding: 16, gap: 8 },
   title: { fontSize: 17, fontWeight: '600' },
-  hint: { fontSize: 13 },
 });

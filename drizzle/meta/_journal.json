@@ -8,6 +8,13 @@
       "when": 1798101399301,
       "tag": "0000_slim_shatterstar",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "6",
+      "when": 1798109225934,
+      "tag": "0001_nosy_red_hulk",
+      "breakpoints": true
     }
   ]
 }

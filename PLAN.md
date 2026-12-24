@@ -616,9 +616,8 @@ Each milestone ends in something you can check. Tests are written alongside the 
 
 ### M0: Foundation and build proof
 
-**Status: code complete; waiting on the Setup check on your iPhone, through TestFlight.** Verified here: type check,
-lint, tests, iOS bundle build, and the web preview (including saved data across a reload). In the
-preview, 9 of the 11 module checks ran; `expo-haptics` and `expo-notifications` need a phone.
+**Status: done (2026-12-24).** Verified on your iPhone through TestFlight: 11 of 11 native modules
+working, data persists across app restarts, tab labels fully visible, dark mode correct.
 
 - Create the Expo TypeScript project with the §2 versions, lint, formatting and `git`
 - Set up theme tokens, tabs, SQLite + Drizzle, one migration, and the settings table
@@ -630,6 +629,10 @@ preview, 9 of the 11 module checks ran; `expo-haptics` and `expo-notifications` 
   the blocker is reported with what it takes to fix
 
 ### M1: Weight tracking
+
+**Status: code complete (2026-12-24); phone check pending with M2's build.** Verified in tests and the
+web preview. Still to check on the iPhone: touch scrubbing, decimal keyboard, delete confirmation.
+
 The smallest useful slice, and it exercises the whole stack.
 - Unit handling, entry, history, edit and delete, goal weight, line chart with trend
 - **Done when:** switching kg/lb converts everything without changing stored data; a trend test with gaps passes

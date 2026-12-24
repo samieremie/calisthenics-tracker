@@ -24,3 +24,7 @@ export async function incrementSetting(db: Db, key: string): Promise<void> {
       set: { value: sql`CAST(${settings.value} AS INTEGER) + 1` },
     });
 }
+
+export async function deleteSetting(db: Db, key: string): Promise<void> {
+  await db.delete(settings).where(eq(settings.key, key));
+}

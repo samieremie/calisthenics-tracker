@@ -23,6 +23,7 @@ export default function RootLayout() {
 
 /** Migrations finish before any screen renders. A failure never touches existing data. */
 function MigratedApp({ db }: { db: AppDb }) {
+  const theme = useTheme();
   const { success, error } = useMigrations(db, migrations);
 
   if (error) return <StartupError title="Database update failed" error={error} />;
@@ -31,7 +32,17 @@ function MigratedApp({ db }: { db: AppDb }) {
   return (
     <GestureHandlerRootView style={styles.root}>
       <StatusBar style="auto" />
-      <Stack screenOptions={{ headerShown: false }} />
+      <Stack
+        screenOptions={{
+          headerShown: false,
+          headerStyle: { backgroundColor: theme.surface },
+          headerTintColor: theme.textPrimary,
+          headerShadowVisible: false,
+          contentStyle: { backgroundColor: theme.page },
+        }}
+      >
+        <Stack.Screen name="settings" options={{ headerShown: true, title: 'Settings' }} />
+      </Stack>
     </GestureHandlerRootView>
   );
 }
