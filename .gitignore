@@ -39,3 +39,6 @@ yarn-error.*
 # generated native folders
 /ios
 /android
+dist-check/
+dist-web/
+expo-env.d.ts

@@ -1,0 +1,8 @@
+node_modules
+drizzle/meta
+dist-check
+dist-web
+.expo
+package-lock.json
+PLAN.md
+AGENTS.md
